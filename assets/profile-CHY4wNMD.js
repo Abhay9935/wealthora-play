@@ -1,0 +1,40 @@
+var e={profile:`Profile`,friends:`Friends`,leaderboard:`Leaderboard`},t={global:`Global`,friends:`Friends`,ranked:`Season`},n=/^[0-9a-f]{24}$/,r=(e,t)=>e.map(t).join(``),i=e=>`<span class="wp-label">${e}</span>`,a=e=>`<span class="wp-badge">${e}</span>`,o=(e,t,n=``,r=``)=>`<button type="button" data-do="${e}" class="${n}" ${r}>${t}</button>`,s=(e,t,n)=>`<div class="wp-row wp-nav">${r(Object.entries(e),([e,r])=>o(t+`:`+e,r,``,`aria-pressed="${n===e}"`))}</div>`,c=e=>new Date(e).toLocaleDateString(void 0,{month:`short`,day:`numeric`}),l=(e,t)=>`<div class="wp-card"><div class="wp-title">${t}</div><small>${e}</small></div>`,u=e=>Math.floor(e.xp/100)+1,d=e=>e.games?Math.round(100*e.wins/e.games)+`%`:`—`;function f(f,p=`profile`){document.querySelector(`dialog.w-profile[open]`)?.close(),Object.hasOwn(e,p)||(p=`profile`);let m=document.createElement(`dialog`);m.className=`w-profile`,m.setAttribute(`aria-label`,`Player hub`),m.innerHTML=`<div class="wp-shell">
+    <div class="wp-row"><div class="wp-title wp-grow">Player hub</div>${o(`refresh`,`Refresh`)}${o(`close`,`✕`,``,`aria-label="Close"`)}</div>
+    <div data-nav></div>
+    <div role="status" hidden></div>
+    <div class="wp-scroll"><div class="wp-tab"></div></div>
+  </div>`,document.body.append(m),m.addEventListener(`close`,()=>m.remove(),{once:!0}),m.showModal();let h=m.querySelector(`[data-nav]`),g=m.querySelector(`[role=status]`),_=m.querySelector(`.wp-tab`),v=e=>f.escape(String(e)),y=e=>`<span class="wp-avatar">${f.avatar(e)}</span>`,b=(e,t,n=``)=>`<div class="wp-row">${y(e)}
+    <div class="wp-grow"><div class="wp-name">${v(e.name)}${e.id===x.id?` · You`:``}</div>
+    <small>${t}</small></div>${n}</div>`,x,S=[],C=!1,w=`global`,T=``,E=``,D=()=>[x,...x.friends,...x.requests,...x.invites,...S,...f.players||[]],O=e=>D().find(t=>t.id===e),k=()=>`<div class="wp-row wp-card"><div class="wp-grow">${i(`Your player ID`)}
+    <span class="wp-id">${v(x.id)}</span></div>${o(`copy`,`Copy ID`)}</div>`;function A(){return`<div class="wp-card wp-hero wp-row">${y(x)}<div class="wp-grow">
+       <div class="wp-title">${v(x.name)}</div>
+       <small>Guest · Level ${u(x)} · ${x.xp} XP</small></div>
+       ${x.daily?o(`daily`,`Claim +10 XP`,`wp-gold`):a(`Daily claimed`)}</div>
+       <div class="wp-grid">${l(`Matches`,x.games)}${l(`Wins`,x.wins)}${l(`Win rate`,d(x))}</div>
+       ${k()}
+       <small>Every 100 XP earns a level. Your guest profile is tied to this browser. Clearing site data may remove access.</small>
+       ${i(`Achievements`)}
+       <div class="wp-line">${r(x.achievements,e=>a(`★ `+v(e)))||`<small>Finish matches to earn badges.</small>`}</div>
+       ${i(`Recent matches`)}
+       <div class="wp-card">${r([...x.history].sort((e,t)=>t.time-e.time),e=>`<div class="wp-row">
+          <div class="wp-grow">${v(e.map)}<small>${v(e.code)} · ${v(c(e.time))}</small></div>
+          ${e.won?a(`Win`):``}<strong>${Number(e.net).toLocaleString()}</strong><small>worth</small></div>`)||`<small>Your completed games will appear here.</small>`}</div>`}function j(e){if(e===x.id||!n.test(e))return``;let t=O(e),r=x.friends.find(t=>t.id===e),i=x.requests.some(t=>t.id===e),a=x.blocked.includes(e),s=x.sent.includes(e),c=(t,n,r)=>o(t+`:`+e,n,r);return a?c(`block`,`Unblock`):E===e?`<div class="wp-stack">
+      ${r?`<div class="wp-row"><input name="group" aria-label="Friend group" maxlength="24" value="${v(r.group||``)}" placeholder="Group name">${c(`group`,`Save group`)}</div>`:``}
+      <div class="wp-row"><input name="reason" aria-label="Report reason" maxlength="240" placeholder="Reason for report">${c(`report`,`Report`)}</div>
+      <div class="wp-line">${r?c(`removeFriend`,`Remove friend`):``}${c(`block`,`Block`)}${o(`edit`,`Done`)}</div></div>`:`<div class="wp-line">
+       ${r?f.code&&f.canInvite!==!1?c(`invite`,`Invite to `+v(f.code),`wp-gold`):``:s?c(`removeFriend`,`Cancel request`):c(`friend`,i?`Accept`:`Add friend`,`wp-gold`)+(i?c(`removeFriend`,`Decline`):``)}
+       ${t?c(`edit`,`More`):``}</div>`}function M(){let e=(f.players||[]).filter(e=>!e.bot&&e.id!==x.id&&!x.friends.some(t=>t.id===e.id)&&!x.blocked.includes(e.id)&&!x.requests.some(t=>t.id===e.id)),t=[...new Set(x.friends.map(e=>e.group||``))].sort();return k()+`
+      <form class="wp-row"><input name="player" placeholder="Paste a player ID" maxlength="24" required aria-label="Player ID">
+        <button class="wp-gold">Add friend</button></form>
+      ${x.invites.length?i(`Room invitations`)+r(x.invites,e=>`<div class="wp-card wp-row">
+           <span class="wp-grow">${v(e.name)} · ${v(e.code)}</span>
+           ${/^[A-Z0-9]{6}$/.test(e.code)&&!f.code?o(`join:`+e.code,`Join`,`wp-gold`):``}</div>`):``}
+      ${x.requests.length?i(`Requests`)+r(x.requests,e=>`<div class="wp-card wp-stack">${b(e,`Wants to be friends`)}${j(e.id)}</div>`):``}
+      ${e.length?i(`In this room`)+r(e,e=>`<div class="wp-card wp-stack">${b(e,`Player`)}${j(e.id)}</div>`):``}
+      ${r(t,e=>i(v(e||`Friends`))+r(x.friends.filter(t=>(t.group||``)===e),e=>`<div class="wp-card wp-stack">${b(e,e.online?`● Online`:`Offline`)}${j(e.id)}</div>`))||`<small>Share your player ID with friends or add them from the leaderboard.</small>`}
+      ${x.sent.length?i(`Sent requests`)+r(x.sent,e=>`<div class="wp-card wp-stack"><span class="wp-id">${v(O(e)?.name||e)}</span>${j(e)}</div>`):``}
+      ${x.blocked.length?i(`Blocked`)+r(x.blocked,e=>`<div class="wp-card wp-stack"><span class="wp-id">${v(e)}</span>${j(e)}</div>`):``}`}function N(){let e=w===`friends`?[x,...x.friends].sort((e,t)=>t.wins-e.wins||t.xp-e.xp):S.filter(e=>!x.blocked.includes(e.id));return w===`ranked`&&e.sort((e,t)=>t.ranked-e.ranked||t.wins-e.wins),s(t,`scope`,w)+`<small>${w===`ranked`?v(x.season)+` ranked wins among global leaders. Ties use all-time wins.`:w===`friends`?`All-time wins among your friends.`:`All-time player standings.`}</small>`+(r(e,(e,t)=>`<div class="wp-card wp-stack"><div class="wp-row">
+       <span class="wp-rank">${t<3?[`🥇`,`🥈`,`🥉`][t]:`#`+(t+1)}</span>
+       <div class="wp-grow">${b(e,`${e.xp} XP · ${d(e)} wins`,`<strong>${w===`ranked`?e.ranked:e.wins} W</strong>`)}</div>
+       ${e.id!==x.id&&n.test(e.id)?o(`select:`+e.id,T===e.id?`−`:`+`,``,`aria-label="Friend options"`):``}</div>
+       ${T===e.id?j(e.id):``}</div>`)||`<small>No players on this board yet.</small>`)}function P(){h.innerHTML=s(e,`tab`,p),_.innerHTML=x?{profile:A,friends:M,leaderboard:N}[p]():``}function F(e=``,t=!1){g.textContent=e,g.hidden=!e,g.className=t?`wp-error`:``}async function I(e,t){if(!C){C=!0,F(`Updating…`);try{(e||!x||p===`friends`)&&(x=await f.account(e||{type:`profile`,name:f.name?.trim()||void 0,avatar:f.character||void 0})),p!==`leaderboard`||e&&S.length||(S=(await f.account({type:`leaderboard`})).leaders),E=``,P(),F(t)}catch(e){F(e.message||`Please try again.`,!0)}finally{C=!1}}}return m.addEventListener(`submit`,e=>{e.preventDefault();let t=e.target.elements.player.value.trim().toLowerCase();if(!n.test(t))return F(`Enter the full 24-character player ID.`,!0);I({type:`friend`,id:t},`Friend list updated.`)}),m.addEventListener(`click`,async e=>{let t=e.target.closest(`[data-do]`);if(!t)return;let[n,r]=t.dataset.do.split(`:`);if(n===`close`)return m.close();if(!C)switch(n){case`tab`:return p=r,E=``,T=``,_.parentElement.scrollTop=0,!x||p!==`profile`?I():(F(),P());case`refresh`:return x=null,P(),I();case`copy`:try{await navigator.clipboard.writeText(x.id),F(`Player ID copied.`)}catch{F(`Select and copy the player ID above.`)}return;case`scope`:return w=r,T=``,E=``,P();case`select`:return T=T===r?``:r,E=``,P();case`edit`:return E=r,P();case`join`:return m.close(),f.enter(r);case`daily`:return I({type:`daily`},`Daily reward claimed.`);case`group`:return I({type:n,id:r,group:_.querySelector(`[name=group]`).value.trim()},`Group saved.`);case`report`:return I({type:n,id:r,reason:_.querySelector(`[name=reason]`).value.trim()},`Report submitted.`);case`invite`:return I({type:n,id:r,code:f.code},`Invitation sent.`);default:return I({type:n,id:r},`Friend list updated.`)}}),P(),I(),m}export{f as profile};
