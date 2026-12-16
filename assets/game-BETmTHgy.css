@@ -16,7 +16,51 @@
 }
 .wg-cash em:empty { display: none; }
 .wg-cash .wg-gain { color: #59f7ab; }
-.wg-cash .wg-loss { color: #ff817e; }
+.wg-cash .wg-loss,
+.wg-cash.wg-negative b { color: #ff817e; }
+
+.rent-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  gap: 8px;
+  background: #391f36;
+  border-radius: 12px;
+}
+.rent-summary strong { color: #ff9995; font-size: 20px; }
+.rent-asset {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 155px;
+  gap: 6px;
+}
+@media (max-width: 399px) {
+  .rent-asset { grid-template-columns: minmax(0, 1fr); }
+}
+.wh-game .rent-asset .wg-record {
+  min-width: 0;
+  padding-inline: 4px;
+  background: none;
+  border: none;
+}
+.wh-game .rent-asset button { min-height: 44px; }
+.wh-game .rent-asset button + button { padding-inline: 6px; }
+.wg-group-flag {
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  flex: none;
+}
+.trade-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  font-weight: 800;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 
 .ft-player {
   position: relative;
